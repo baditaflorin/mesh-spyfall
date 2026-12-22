@@ -7,6 +7,7 @@ This app is a peer-to-peer mesh. Any data that is shared via Yjs (the CRDT) or a
 ### What other peers can see
 
 - All Yjs CRDT state: every item, vote, edit, claim, message — whatever the app stores in shared Y.Map / Y.Array structures.
+- **Roles are fair, not hidden.** Every phone works out the whole deal from shared values and shows only its own card. No player can pick the outcome, though one who tampers with the room can force a re-deal. And anyone who inspects the room data (browser developer tools) can read every role and the location.
 - Per-peer awareness state: ephemeral presence info (cursor, mood, ms-precision clock pings) for the duration of the connection.
 - Your peer ID, a transient WebRTC client ID. Not tied to a user account.
 

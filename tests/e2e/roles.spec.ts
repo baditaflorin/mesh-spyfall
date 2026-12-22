@@ -41,7 +41,7 @@ async function openNPeers(browser: Browser, url: string, n: number) {
  * Load-bearing cross-peer test for the ADVERTISED core action:
  * "one phone gets 'spy' via commit-reveal, everyone else gets the location".
  *
- * Drives the full lobby -> commit -> reveal -> play flow across THREE peers
+ * Drives the full lobby -> deal -> play flow across THREE peers
  * and asserts, by reading each peer's OWN private screen:
  *   - exactly ONE peer is shown "THE SPY" (not zero, not two/three),
  *   - the other two peers are each shown a location,
@@ -65,15 +65,8 @@ test("commit-reveal deals exactly one spy + a shared location across the mesh", 
       await expect(p.locator(".spy-status")).toContainText("3 players");
     }
 
-    // Peer A starts the deal: lobby -> commit.
+    // Peer A starts the deal; every phone commits and reveals on its own.
     await a.getByRole("button", { name: "deal roles" }).click();
-
-    // Wait until every peer has committed (commit-reveal step 1), then any
-    // peer advances commit -> reveal.
-    for (const p of pages) {
-      await expect(p.locator(".spy-card")).toContainText("committed: 3/3");
-    }
-    await a.getByRole("button", { name: /all committed/ }).click();
 
     // After reveal, every peer derives its own role and lands on the play
     // screen. Read each peer's PRIVATE role card.
@@ -104,6 +97,13 @@ test("commit-reveal deals exactly one spy + a shared location across the mesh", 
     expect(civilians[0]!.location).toBe(civilians[1]!.location);
     // The spy must NOT be shown the location.
     expect(spies[0]!.location).toBeNull();
+
+    // A second round, started by other phones, deals everyone in again.
+    await b.getByRole("button", { name: "new round" }).click();
+    await c.getByRole("button", { name: "deal roles" }).click();
+    const again = await Promise.all(pages.map(roleOf));
+    expect(again.filter((r) => r.spy)).toHaveLength(1);
+    expect(new Set(again.filter((r) => !r.spy).map((r) => r.location)).size).toBe(1);
   } finally {
     await cleanup();
   }
